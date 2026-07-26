@@ -1,0 +1,42 @@
+SEALBOX — SAMPLE DOCUMENT
+=========================
+
+This is a sample text file provided by Sealbox so you can try locking a
+file with a password without hunting for one of your own. It is plain,
+harmless, readable text — nothing secret lives in here.
+
+What just happened
+------------------
+You clicked "Try a sample". Sealbox loaded this file into the tool exactly
+as if you had dragged it in from your desktop. Nothing was uploaded: the
+file lives only in this browser tab's memory.
+
+What to do next
+---------------
+  1. Type a password in the box — or press the dice for a strong,
+     random passphrase.
+  2. Press "Lock file". Sealbox encrypts this text on your device with
+     AES-GCM-256 and hands you a ".sealbox" file to download.
+  3. To prove it round-trips, drop that ".sealbox" file back in and enter
+     the same password. You should get this document back, byte for byte,
+     filename and all.
+
+A note on how it works
+----------------------
+Your password is stretched into a 256-bit key using PBKDF2 with a random,
+per-file salt, so two people locking the same file with the same password
+still get completely different output. The file is encrypted in 1 MB
+chunks, each with its own nonce and a tamper-proof authentication tag. If
+even a single byte of the locked file is altered, unlocking fails loudly
+rather than handing back corrupted data.
+
+Because everything runs locally, Sealbox works with no network connection
+at all — try turning off your Wi-Fi and locking this file again.
+
+The Sealbox test phrase
+-----------------------
+The quick brown fox jumps over the lazy dog. Pack my box with five dozen
+liquor jugs. How razorback-jumping frogs can level six piqued gymnasts!
+Sphinx of black quartz, judge my vow. Waltz, bad nymph, for quick jigs vex.
+
+— Sealbox · https://sealbox.benrichardson.dev

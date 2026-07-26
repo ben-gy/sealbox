@@ -94,7 +94,27 @@ function wireDropzone(): void {
     if (dt && dt.files && dt.files[0]) void acceptFile(dt.files[0]);
   });
 
+  $('sample-btn').addEventListener('click', (e) => {
+    // The pill sits inside the dropzone, whose click opens the file picker —
+    // don't trigger both.
+    e.stopPropagation();
+    void loadSample();
+  });
+
   $('clear-file').addEventListener('click', resetFile);
+}
+
+async function loadSample(): Promise<void> {
+  try {
+    emit('file', 'info', 'Loading sample document…');
+    const res = await fetch('samples/demo.txt');
+    if (!res.ok) throw new Error(`sample fetch ${res.status}`);
+    const blob = await res.blob();
+    // Route through the exact same ingestion path as a real file drop.
+    await acceptFile(new File([blob], 'sealbox-sample.txt', { type: 'text/plain' }));
+  } catch (err) {
+    emit('file', 'err', `Could not load the sample: ${(err as Error)?.message ?? err}`);
+  }
 }
 
 async function acceptFile(file: File): Promise<void> {
@@ -380,19 +400,8 @@ function wireModals(): void {
   });
 }
 
-// ── service worker (offline) ──────────────────────────────────────────────────
-function registerServiceWorker(): void {
-  if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker
-        .register('/sw.js')
-        .then(() => emit('system', 'ok', 'Offline mode ready — works without a connection'))
-        .catch(() => emit('system', 'warn', 'Service worker registration failed (offline mode unavailable)'));
-    });
-  }
-}
-
 // ── go ──────────────────────────────────────────────────────────────────────
+// The service worker is auto-registered by vite-plugin-pwa (registerType:
+// 'autoUpdate'), so no manual registration is needed here.
 init();
 wireResultActions();
-registerServiceWorker();
